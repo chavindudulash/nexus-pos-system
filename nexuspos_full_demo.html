@@ -1,0 +1,768 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+:root{--blue:#1E3A5F;--lblue:#2563EB;--green:#16A34A;--red:#DC2626;--orange:#EA580C;--card:#fff;--bg:#F1F5F9;--muted:#64748B;--border:#E2E8F0;--dark:#F8FAFC}
+body{background:var(--bg)}
+#app{width:100%;min-height:600px;display:flex;flex-direction:column}
+
+/* LOGIN */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:580px;background:var(--blue)}
+.login-box{background:#fff;border-radius:16px;width:360px;overflow:hidden}
+.login-accent{height:5px;background:var(--lblue)}
+.login-inner{padding:26px 32px}
+.login-logo{text-align:center;margin-bottom:10px}
+.login-logo-c{width:68px;height:68px;border-radius:50%;background:#EFF6FF;display:inline-flex;align-items:center;justify-content:center;font-size:32px}
+.login-title{text-align:center;font-size:17px;font-weight:700;color:var(--blue);margin:8px 0 2px}
+.login-sub{text-align:center;font-size:10px;color:var(--muted);margin-bottom:16px}
+.fl{font-size:10px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.fg{margin-bottom:10px}
+input[type=text],input[type=password]{width:100%;height:38px;border:1px solid var(--border);border-radius:8px;padding:0 12px;font-size:13px;outline:none;background:#F8FAFC}
+input:focus{border-color:var(--lblue)}
+.login-btn{width:100%;height:42px;background:var(--lblue);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-top:6px}
+.login-btn:hover{background:#1d4ed8}
+.login-err{color:var(--red);font-size:10px;text-align:center;min-height:14px;margin-top:4px}
+.demo-hint{background:#EFF6FF;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:10px;color:#1E40AF;text-align:center;line-height:1.6}
+.role-badges{display:flex;gap:6px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.badge{padding:3px 10px;border-radius:20px;font-size:9px;font-weight:700}
+.badge-mgr{background:#DBEAFE;color:#1E3A5F}
+.badge-cash{background:#D1FAE5;color:#065F46}
+.badge-kit{background:#FEF3C7;color:#92400E}
+
+/* DASHBOARD SHELL */
+#dash-screen{display:none;flex-direction:column}
+.dash-strip{background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;height:52px;gap:10px}
+.dash-logo{width:34px;height:34px;border-radius:50%;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-size:18px}
+.dash-title{flex:1;font-size:13px;font-weight:700;color:var(--blue)}
+.logout-btn{background:var(--red);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:11px;font-weight:700;cursor:pointer}
+
+/* TABS */
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(--border);padding:0 14px;gap:2px}
+.tab{padding:9px 13px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab.active{color:var(--lblue);border-bottom-color:var(--lblue)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* ===== CASHIER ===== */
+.cashier-wrap{display:grid;grid-template-columns:1fr 400px;min-height:520px}
+.menu-panel{background:var(--bg);padding:14px;overflow-y:auto}
+.menu-top{display:flex;align-items:center;margin-bottom:10px;gap:8px}
+.menu-top-title{flex:1;font-size:12px;font-weight:700;color:var(--blue)}
+.refresh-btn{background:var(--lblue);color:#fff;border:none;border-radius:7px;padding:5px 12px;font-size:10px;font-weight:700;cursor:pointer}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.menu-card{background:#fff;border-radius:10px;padding:12px 8px;text-align:center;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.menu-card:hover{border-color:var(--lblue);transform:translateY(-1px)}
+.mc-name{font-size:11px;font-weight:700;color:#1E293B;margin-bottom:3px}
+.mc-price{font-size:13px;font-weight:700;color:var(--lblue)}
+
+.bill-panel{background:#fff;border-left:1px solid var(--border);display:flex;flex-direction:column}
+.bill-brand-strip{background:#EFF6FF;padding:8px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.bill-logo{width:28px;height:28px;border-radius:50%;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:14px}
+.bill-brand-name{font-size:12px;font-weight:700;color:var(--blue)}
+.bill-section-title{padding:6px 14px;font-size:10px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--border);background:#FAFAFA}
+.mods-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.mod-label{font-size:9px;font-weight:700;color:var(--muted);margin-bottom:3px}
+select{width:100%;height:32px;border:1px solid var(--border);border-radius:7px;padding:0 8px;font-size:11px;background:#F8FAFC;outline:none}
+.cart-list{flex:1;overflow-y:auto;padding:8px 14px;min-height:100px;background:#FAFAFA}
+.cart-item{display:flex;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);gap:6px}
+.ci-name{flex:1;font-size:11px;font-weight:600;color:#1E293B}
+.ci-mod{font-size:9px;color:var(--muted)}
+.ci-price{font-size:12px;font-weight:700;color:var(--lblue);white-space:nowrap}
+.ci-del{background:none;border:none;color:var(--red);cursor:pointer;font-size:15px;line-height:1}
+.cart-empty{text-align:center;color:var(--muted);font-size:11px;padding:24px 0}
+.bill-totals{padding:10px 14px;background:#fff;border-top:1px solid var(--border)}
+.bt-row{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;color:#374151}
+.bt-total{font-weight:700;font-size:15px;color:var(--blue);border-top:1px solid var(--border);margin-top:4px;padding-top:6px}
+.cash-row{display:flex;gap:6px;margin:8px 0 4px}
+.cash-inp{flex:1;height:36px;border:1px solid var(--border);border-radius:8px;padding:0 10px;font-size:13px;font-weight:700;outline:none}
+.cash-inp:focus{border-color:var(--green)}
+.charge-btn{background:var(--green);color:#fff;border:none;border-radius:8px;padding:0 16px;font-size:12px;font-weight:700;cursor:pointer}
+.charge-btn:hover{background:#15803D}
+.balance-pill{text-align:center;padding:5px;border-radius:7px;background:#F0FDF4;color:var(--green);font-size:12px;font-weight:700}
+
+/* ===== KITCHEN ===== */
+.kitchen-wrap{padding:16px;display:flex;flex-direction:column;gap:12px;min-height:520px}
+.kitchen-header{background:var(--blue);border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:14px}
+.kit-logo{width:48px;height:48px;border-radius:50%;background:#2563EB;display:flex;align-items:center;justify-content:center;font-size:22px}
+.kit-title{color:#fff;font-size:16px;font-weight:700}
+.kit-subtitle{color:#93C5FD;font-size:10px}
+.kit-badge{background:#DC2626;color:#fff;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;margin-left:auto}
+.kit-auto{background:#1d4ed8;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:10px;font-weight:700;cursor:pointer}
+
+.orders-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.order-card{background:#fff;border-radius:12px;border:2px solid var(--border);overflow:hidden;cursor:pointer;transition:all .15s}
+.order-card:hover{border-color:var(--orange);transform:translateY(-2px)}
+.order-card.selected{border-color:var(--orange);background:#FFF7ED}
+.order-card.done{border-color:var(--green);background:#F0FDF4;opacity:.7}
+.oc-header{background:var(--orange);padding:8px 12px;display:flex;align-items:center;gap:8px}
+.oc-header.done-hdr{background:var(--green)}
+.oc-id{color:#fff;font-size:13px;font-weight:700}
+.oc-time{color:rgba(255,255,255,.8);font-size:9px;margin-left:auto}
+.oc-body{padding:10px 12px}
+.oc-item{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.oc-dot{width:6px;height:6px;border-radius:50%;background:var(--orange);flex-shrink:0}
+.oc-dot.done-dot{background:var(--green)}
+.oc-item-name{font-size:11px;font-weight:600;color:#1E293B;flex:1}
+.oc-mod{font-size:9px;color:var(--muted)}
+.oc-status{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;border-top:1px solid var(--border);background:#FAFAFA}
+.status-pending{color:var(--orange);font-size:9px;font-weight:700}
+.status-done{color:var(--green);font-size:9px;font-weight:700}
+.complete-btn{background:var(--green);color:#fff;border:none;border-radius:6px;padding:3px 10px;font-size:9px;font-weight:700;cursor:pointer}
+
+.kit-actions{display:flex;gap:10px;align-items:center}
+.kit-complete-all{background:var(--green);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:12px;font-weight:700;cursor:pointer;flex:1}
+.kit-complete-all:hover{background:#15803D}
+.kit-refresh{background:var(--lblue);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:12px;font-weight:700;cursor:pointer}
+.kit-empty{text-align:center;padding:40px;color:var(--muted);font-size:13px}
+
+/* ===== MANAGER TABS ===== */
+.mgr-tabs{display:flex;background:var(--dark);border-bottom:1px solid var(--border);padding:0 14px;gap:2px}
+.mgr-tab{padding:8px 12px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.mgr-tab.active{color:var(--lblue);border-bottom-color:var(--lblue)}
+.mgr-content{display:none;padding:14px}
+.mgr-content.active{display:block}
+
+/* analytics cards */
+.an-hdr{background:var(--blue);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.an-logo{width:38px;height:38px;border-radius:50%;background:#2563EB;display:flex;align-items:center;justify-content:center;font-size:18px}
+.an-name{color:#fff;font-size:13px;font-weight:700}
+.an-slogan{color:#93C5FD;font-size:9px}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.mc2{background:#fff;border-radius:10px;padding:10px 12px;border-top:3px solid var(--lblue)}
+.mc2.cost{border-top-color:var(--red)}.mc2.profit{border-top-color:var(--green)}.mc2.ord{border-top-color:#7C3AED}
+.mc2-label{font-size:9px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.mc2-val{font-size:17px;font-weight:700;color:var(--lblue)}
+.mc2.cost .mc2-val{color:var(--red)}.mc2.profit .mc2-val{color:var(--green)}.mc2.ord .mc2-val{color:#7C3AED;font-size:22px}
+
+/* food, staff form */
+.two-col{display:grid;grid-template-columns:320px 1fr;gap:12px}
+.fc{background:#fff;border-radius:10px;padding:14px}
+.fc-title{font-size:11px;font-weight:700;color:var(--blue);margin-bottom:10px;padding:6px 10px;background:#EFF6FF;border-radius:7px}
+.ff{margin-bottom:9px}
+.ff label{display:block;font-size:9px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.ff input,.ff select{width:100%;height:32px;border:1px solid var(--border);border-radius:7px;padding:0 10px;font-size:12px;background:#F8FAFC;outline:none}
+.ff input:focus{border-color:var(--lblue)}
+.price-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.profit-box{background:#F0FDF4;border-radius:8px;padding:8px 12px;margin:8px 0}
+.pb-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.pb-label{font-size:9px;font-weight:700;color:var(--muted)}
+.pb-val{font-size:13px;font-weight:700;color:var(--green)}
+.pb-val2{font-size:11px;font-weight:700;color:var(--lblue)}
+.btn-save{width:100%;background:var(--lblue);color:#fff;border:none;border-radius:8px;height:36px;font-size:11px;font-weight:700;cursor:pointer;margin-bottom:5px}
+.btn-del{width:100%;background:var(--red);color:#fff;border:none;border-radius:8px;height:34px;font-size:11px;font-weight:700;cursor:pointer;margin-bottom:5px}
+.btn-clr{width:100%;background:#64748B;color:#fff;border:none;border-radius:8px;height:28px;font-size:10px;cursor:pointer}
+.tbl-card{background:#fff;border-radius:10px;overflow:hidden}
+.tbl-hdr2{display:flex;align-items:center;padding:9px 14px;border-bottom:1px solid var(--border)}
+.tbl-title{flex:1;font-size:12px;font-weight:700;color:var(--blue)}
+.tbl-hint{font-size:9px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{padding:6px 10px;text-align:left;font-weight:700;color:var(--muted);background:#F8FAFC;border-bottom:1px solid var(--border)}
+td{padding:5px 10px;border-bottom:1px solid #F1F5F9;color:#374151}
+tr:hover td{background:#F8FAFC;cursor:pointer}
+tr.sel td{background:#EFF6FF}
+
+/* RECEIPT */
+.modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:1000}
+.modal-bg.open{display:flex}
+.receipt{background:#fff;border-radius:12px;width:310px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.rh{padding:16px;text-align:center;border-bottom:1px solid var(--border)}
+.rh-logo{font-size:38px;margin-bottom:4px}
+.rh-name{font-size:14px;font-weight:700;color:var(--blue)}
+.rh-slogan{font-size:9px;color:var(--muted)}
+.rb{padding:12px 16px;font-family:'Courier New',monospace;font-size:10px;flex:1;overflow-y:auto}
+.rb-line{display:flex;justify-content:space-between;padding:1px 0}
+.rb-center{text-align:center;color:var(--muted);margin:2px 0}
+.rb-rule{border:none;border-top:1px dashed #ccc;margin:5px 0}
+.rf{padding:10px;border-top:1px solid var(--border)}
+.print-btn{width:100%;background:var(--lblue);color:#fff;border:none;border-radius:8px;padding:9px;font-size:12px;font-weight:700;cursor:pointer}
+
+/* BRAND SETTINGS */
+.brand-wrap{display:grid;grid-template-columns:260px 1fr;gap:14px;padding:14px}
+.brand-logo-card{background:#fff;border-radius:10px;padding:16px;text-align:center}
+.brand-logo-preview{width:110px;height:110px;border-radius:50%;background:#EFF6FF;display:inline-flex;align-items:center;justify-content:center;font-size:52px;margin:10px auto}
+.brand-logo-btns{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.up-btn{background:var(--lblue);color:#fff;border:none;border-radius:8px;height:32px;font-size:11px;font-weight:700;cursor:pointer}
+.rm-btn{background:var(--red);color:#fff;border:none;border-radius:8px;height:30px;font-size:10px;font-weight:700;cursor:pointer}
+.preview-card{background:#EFF6FF;border-radius:8px;padding:12px 16px;margin:12px 0}
+.preview-name{font-size:16px;font-weight:700;color:var(--blue)}
+.preview-slogan{font-size:11px;color:var(--muted)}
+.save-brand-btn{width:100%;background:var(--green);color:#fff;border:none;border-radius:8px;height:40px;font-size:12px;font-weight:700;cursor:pointer}
+
+/* MONTHLY ARCHIVE */
+.arch-card{background:#fff;border-radius:10px;overflow:hidden;margin-top:10px}
+.arch-hdr{background:#EFF6FF;padding:8px 14px;display:flex;align-items:center;gap:8px}
+.arch-title{flex:1;font-size:11px;font-weight:700;color:var(--lblue)}
+.month-row2{display:flex;padding:7px 14px;border-bottom:1px solid var(--border);cursor:pointer;align-items:center;gap:8px}
+.month-row2:hover{background:#F8FAFC}
+.month-row2.sel{background:#EFF6FF}
+.mn{font-size:12px;font-weight:700;color:var(--blue);width:100px}
+.ms{font-size:11px;text-align:center;flex:1}
+.mp{color:var(--green);font-weight:700}
+.drill{background:#F8FAFC;padding:0;max-height:0;overflow:hidden;transition:max-height .3s}
+.drill.open{max-height:300px;padding:8px 14px}
+.drill-title{font-size:10px;font-weight:700;color:var(--blue);margin-bottom:6px}
+
+canvas{display:block;width:100%}
+</style>
+
+<h2 class="sr-only">NEXUS POS full demo — login with 3 role types: Manager, Cashier, and Kitchen</h2>
+
+<div id="app">
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-accent"></div>
+    <div class="login-inner">
+      <div class="login-logo"><div class="login-logo-c">🍛</div></div>
+      <div class="login-title">NEXUS POS</div>
+      <div class="login-sub">Restaurant Management System</div>
+      <div class="fg"><div class="fl">👤 USERNAME</div><input type="text" id="uid" placeholder="Enter username"></div>
+      <div class="fg"><div class="fl">🔒 PASSWORD</div><input type="password" id="pin" placeholder="Enter password"></div>
+      <button class="login-btn" onclick="doLogin()">SIGN IN →</button>
+      <div class="login-err" id="lerr"></div>
+      <div class="demo-hint">
+        Try all 3 roles:
+        <div class="role-badges">
+          <span class="badge badge-mgr" style="cursor:pointer" onclick="quickLogin('admin','1234')">Manager: admin / 1234</span>
+          <span class="badge badge-cash" style="cursor:pointer" onclick="quickLogin('cashier1','1122')">Cashier: cashier1 / 1122</span>
+          <span class="badge badge-kit" style="cursor:pointer" onclick="quickLogin('chef1','3344')">Kitchen: chef1 / 3344</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dash-screen">
+  <div class="dash-strip">
+    <div class="dash-logo">🍛</div>
+    <div class="dash-title" id="dash-title">NEXUS POS</div>
+    <button class="logout-btn" onclick="doLogout()">LEAVE LOGOUT</button>
+  </div>
+  <div id="role-area"></div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-bg" id="rcpt-modal">
+  <div class="receipt">
+    <div class="rh"><div class="rh-logo">🍛</div><div class="rh-name">NEXUS POS</div><div class="rh-slogan">Authentic Sri Lankan Cuisine</div></div>
+    <div class="rb" id="rcpt-body"></div>
+    <div class="rf"><button class="print-btn" onclick="closeReceipt()">🖨️ PRINT & CLOSE</button></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const STAFF=[
+  {id:'admin',name:'System Admin',role:'Manager',pin:'1234'},
+  {id:'cashier1',name:'Anura Perera',role:'Cashier',pin:'1122'},
+  {id:'chef1',name:'Kumar',role:'Kitchen',pin:'3344'},
+  {id:'cha',name:'Chavindu',role:'Cashier',pin:'234'},
+  {id:'asd',name:'Thambi',role:'Cashier',pin:'789'},
+];
+let staff=[...STAFF];
+
+let menuItems=[
+  {id:1,en:'Chicken Fried Rice',si:'චිකන් ෆ්‍රයිඩ්',ta:'கோழி சாதம்',price:950,cost:520},
+  {id:2,en:'Egg Fried Rice',si:'බිත්තර ෆ්‍රයිඩ්',ta:'முட்டை சாதம்',price:800,cost:420},
+  {id:3,en:'Cheese Kottu',si:'චීස් කොත්තු',ta:'சீஸ் கொத்து',price:1200,cost:700},
+  {id:4,en:'Chicken Kottu',si:'චිකන් කොත්තු',ta:'கோழி கொத்து',price:980,cost:540},
+  {id:5,en:'Parotta (1pc)',si:'පරෝටා',ta:'பரோட்டா',price:80,cost:28},
+  {id:6,en:'Milk Tea',si:'කිරි තේ',ta:'பால் தேநீர்',price:140,cost:45},
+  {id:7,en:'Watalappan',si:'වටලප්පන්',ta:'வட்டலாப்பம்',price:250,cost:110},
+  {id:8,en:'Dhal Curry',si:'පරිප්පු',ta:'பருப்பு கறி',price:300,cost:120},
+  {id:9,en:'Fish Curry',si:'මාළු හොද්ද',ta:'மீன் கறி',price:550,cost:300},
+];
+let nextMenuId=10,nextStaffId=6;
+
+// Kitchen orders queue
+let kitchenOrders=[
+  {oid:'#0001',time:'09:12',items:[{name:'Chicken Fried Rice',spicy:'Spicy',sugar:'Normal'},{name:'Milk Tea',spicy:'None',sugar:'Less'}],done:false},
+  {oid:'#0002',time:'09:18',items:[{name:'Cheese Kottu',spicy:'Normal',sugar:'Normal'},{name:'Dhal Curry',spicy:'Low',sugar:'None'}],done:false},
+  {oid:'#0003',time:'09:25',items:[{name:'Fish Curry',spicy:'Spicy',sugar:'Normal'}],done:true},
+];
+let nextOid=4;
+let cart=[],orderCount=7;
+let selMenuItem=null,selStaff=null;
+const fmt=n=>'LKR '+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+
+function quickLogin(uid,pin){
+  document.getElementById('uid').value=uid;
+  document.getElementById('pin').value=pin;
+  doLogin();
+}
+function doLogin(){
+  const uid=document.getElementById('uid').value.trim();
+  const pin=document.getElementById('pin').value.trim();
+  const u=staff.find(s=>s.id===uid&&s.pin===pin);
+  if(!u){document.getElementById('lerr').textContent='✕ Incorrect username or password.';return;}
+  document.getElementById('lerr').textContent='';
+  document.getElementById('login-screen').style.display='none';
+  const ds=document.getElementById('dash-screen');ds.style.display='flex';ds.style.flexDirection='column';
+  document.getElementById('dash-title').textContent=`NEXUS POS  |  Staff: ${u.name} (${u.role.toUpperCase()})`;
+  renderRole(u.role);
+}
+document.getElementById('pin').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('uid').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('pin').focus()});
+function doLogout(){
+  cart=[];
+  document.getElementById('dash-screen').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('uid').value='';document.getElementById('pin').value='';
+}
+
+function renderRole(role){
+  const area=document.getElementById('role-area');
+  if(role==='Cashier') area.innerHTML=buildCashier();
+  else if(role==='Kitchen') area.innerHTML=buildKitchen();
+  else area.innerHTML=buildManager();
+  if(role==='Cashier'){renderMenuGrid();updateTotals();}
+  if(role==='Kitchen') renderKitchenOrders();
+  if(role==='Manager'){initManager();}
+}
+
+/* ========= CASHIER ========= */
+function buildCashier(){
+  return `<div class="cashier-wrap">
+  <div class="menu-panel">
+    <div class="menu-top">
+      <div class="menu-top-title">🍽 Menu Item SELECTION</div>
+      <button class="refresh-btn" onclick="renderMenuGrid()">🔄 REFRESH MENU</button>
+    </div>
+    <div class="menu-grid" id="menu-grid"></div>
+  </div>
+  <div class="bill-panel">
+    <div class="bill-brand-strip">
+      <div class="bill-logo">🍛</div>
+      <div class="bill-brand-name">NEXUS POS</div>
+    </div>
+    <div class="bill-section-title">CURRENT BASKET & INVOICING</div>
+    <div class="mods-row">
+      <div><div class="mod-label">🌶️ Spicy Level</div>
+        <select id="spicy-sel"><option>None</option><option>Low</option><option selected>Normal</option><option>Spicy</option></select></div>
+      <div><div class="mod-label">🍬 Sugar Level</div>
+        <select id="sugar-sel"><option>No Sugar</option><option>Less</option><option selected>Normal</option><option>Sweet</option></select></div>
+    </div>
+    <div class="cart-list" id="cart-list"><div class="cart-empty">No items yet.<br>Click a menu item to add.</div></div>
+    <div class="bill-totals">
+      <div class="bt-row"><span>Subtotal</span><span id="bt-sub">LKR 0.00</span></div>
+      <div class="bt-row bt-total"><span>TOTAL DUE</span><span id="bt-total">LKR 0.00</span></div>
+      <div class="cash-row">
+        <input class="cash-inp" type="number" id="cash-in" placeholder="Cash received (LKR)" oninput="calcBalance()">
+        <button class="charge-btn" onclick="processPayment()">CHARGE</button>
+      </div>
+      <div class="balance-pill" id="balance-pill">Balance: LKR 0.00</div>
+    </div>
+  </div>
+</div>`;
+}
+function renderMenuGrid(){
+  const g=document.getElementById('menu-grid');if(!g)return;
+  g.innerHTML='';
+  menuItems.forEach(m=>{
+    const d=document.createElement('div');d.className='menu-card';
+    d.innerHTML=`<div class="mc-name">${m.en}</div><div class="mc-price">${fmt(m.price)}</div>`;
+    d.onclick=()=>addToCart(m);
+    g.appendChild(d);
+  });
+}
+function addToCart(m){
+  const spicy=document.getElementById('spicy-sel')?.value||'Normal';
+  const sugar=document.getElementById('sugar-sel')?.value||'Normal';
+  cart.push({...m,uid:Date.now()+Math.random(),spicy,sugar});
+  renderCart();
+}
+function renderCart(){
+  const c=document.getElementById('cart-list');if(!c)return;
+  if(!cart.length){c.innerHTML='<div class="cart-empty">No items yet.<br>Click a menu item to add.</div>';updateTotals();return;}
+  c.innerHTML='';
+  cart.forEach(item=>{
+    const d=document.createElement('div');d.className='cart-item';
+    d.innerHTML=`<div style="flex:1"><div class="ci-name">${item.en}</div><div class="ci-mod">${item.spicy} / ${item.sugar}</div></div><div class="ci-price">${fmt(item.price)}</div><button class="ci-del" onclick="removeItem(${item.uid})">✕</button>`;
+    c.appendChild(d);
+  });
+  updateTotals();
+}
+function removeItem(uid){cart=cart.filter(i=>i.uid!==uid);renderCart();}
+function updateTotals(){
+  const t=cart.reduce((s,i)=>s+i.price,0);
+  const sub=document.getElementById('bt-sub');const tot=document.getElementById('bt-total');
+  if(sub)sub.textContent=fmt(t);if(tot)tot.textContent=fmt(t);
+  calcBalance();
+}
+function calcBalance(){
+  const t=cart.reduce((s,i)=>s+i.price,0);
+  const cash=parseFloat(document.getElementById('cash-in')?.value)||0;
+  const bal=cash-t;const pill=document.getElementById('balance-pill');
+  if(pill){pill.textContent=`Balance: ${fmt(Math.max(bal,0))}`;pill.style.color=bal>=0?'var(--green)':'var(--red)';pill.style.background=bal>=0?'#F0FDF4':'#FEF2F2';}
+}
+function processPayment(){
+  if(!cart.length){alert('Add items to basket first!');return;}
+  const total=cart.reduce((s,i)=>s+i.price,0);
+  const cash=parseFloat(document.getElementById('cash-in')?.value)||0;
+  if(cash>0&&cash<total){alert('Cash received is less than total due!');return;}
+  const paid=cash||total;const bal=paid-total;
+  orderCount++;
+  // Push to kitchen queue
+  const oid=`#${String(orderCount).padStart(4,'0')}`;
+  const now=new Date();const timeStr=`${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+  kitchenOrders.unshift({oid,time:timeStr,items:cart.map(i=>({name:i.en,spicy:i.spicy,sugar:i.sugar})),done:false});
+  showReceipt(oid,total,paid,bal);
+}
+function showReceipt(oid,total,paid,balance){
+  const now=new Date();let h='';
+  h+=`<div style="text-align:center;margin-bottom:8px"><div>${oid}</div><div>${now.toLocaleString()}</div></div>`;
+  h+=`<hr class="rb-rule"><div class="rb-line"><span>Item</span><span>LKR</span></div><hr class="rb-rule">`;
+  cart.forEach(i=>{h+=`<div class="rb-line"><span>${i.en}</span><span>${i.price.toFixed(2)}</span></div><div class="rb-center" style="font-size:9px">[${i.spicy} / ${i.sugar}]</div>`;});
+  h+=`<hr class="rb-rule"><div class="rb-line"><span>TOTAL DUE</span><span>${total.toFixed(2)}</span></div>`;
+  h+=`<div class="rb-line"><span>CASH</span><span>${paid.toFixed(2)}</span></div>`;
+  h+=`<div class="rb-line" style="font-weight:700"><span>BALANCE</span><span>${balance.toFixed(2)}</span></div>`;
+  h+=`<hr class="rb-rule"><div class="rb-center">Thank You! Please Visit Again</div><div class="rb-center">Tel: 0764799395</div><div class="rb-center">Powered by NexusPOS</div>`;
+  document.getElementById('rcpt-body').innerHTML=h;
+  document.getElementById('rcpt-modal').classList.add('open');
+}
+function closeReceipt(){
+  document.getElementById('rcpt-modal').classList.remove('open');
+  cart=[];renderCart();
+  const ci=document.getElementById('cash-in');if(ci)ci.value='';
+  calcBalance();
+}
+
+/* ========= KITCHEN ========= */
+function buildKitchen(){
+  return `<div class="kitchen-wrap">
+  <div class="kitchen-header">
+    <div class="kit-logo">🍳</div>
+    <div><div class="kit-title">Kitchen Order Queue</div><div class="kit-subtitle">Auto-refreshes every 30 seconds</div></div>
+    <div class="kit-badge" id="kit-pending-count">0 Pending</div>
+    <button class="kit-auto" onclick="renderKitchenOrders()">🔄 Refresh</button>
+  </div>
+  <div class="orders-grid" id="orders-grid"></div>
+  <div class="kit-actions">
+    <button class="kit-complete-all" onclick="completeSelected()">✓ MARK SELECTED AS COMPLETE</button>
+    <button class="kit-refresh" onclick="renderKitchenOrders()">🔄 Refresh</button>
+  </div>
+</div>`;
+}
+let selectedOrder=null;
+function renderKitchenOrders(){
+  const g=document.getElementById('orders-grid');if(!g)return;
+  g.innerHTML='';
+  const pending=kitchenOrders.filter(o=>!o.done).length;
+  const pc=document.getElementById('kit-pending-count');
+  if(pc)pc.textContent=`${pending} Pending`;
+  if(!kitchenOrders.length){g.innerHTML='<div class="kit-empty">🎉 No orders in queue. All done!</div>';return;}
+  kitchenOrders.forEach((order,i)=>{
+    const card=document.createElement('div');
+    card.className='order-card'+(order.done?' done':'')+(selectedOrder===i?' selected':'');
+    card.onclick=()=>{selectedOrder=i;renderKitchenOrders();};
+    const hdrClass=order.done?'oc-header done-hdr':'oc-header';
+    let itemsHTML=order.items.map(it=>`
+      <div class="oc-item">
+        <div class="oc-dot${order.done?' done-dot':''}"></div>
+        <div><div class="oc-item-name">${it.name}</div><div class="oc-mod">${it.spicy} / ${it.sugar}</div></div>
+      </div>`).join('');
+    card.innerHTML=`
+      <div class="${hdrClass}">
+        <div class="oc-id">Order ${order.oid}</div>
+        <div class="oc-time">${order.time}</div>
+      </div>
+      <div class="oc-body">${itemsHTML}</div>
+      <div class="oc-status">
+        <span class="${order.done?'status-done':'status-pending'}">${order.done?'✓ COMPLETED':'⏳ PENDING'}</span>
+        ${!order.done?`<button class="complete-btn" onclick="event.stopPropagation();markDone(${i})">Mark Done</button>`:''}
+      </div>`;
+    g.appendChild(card);
+  });
+}
+function markDone(i){kitchenOrders[i].done=true;selectedOrder=null;renderKitchenOrders();}
+function completeSelected(){
+  if(selectedOrder===null){alert('Click an order card to select it first.');return;}
+  markDone(selectedOrder);
+}
+
+/* ========= MANAGER ========= */
+function buildManager(){
+  return `<div>
+  <div class="mgr-tabs">
+    <div class="mgr-tab active" onclick="switchMgr('analytics',this)">📊 FINANCIAL ANALYTICS</div>
+    <div class="mgr-tab" onclick="switchMgr('food',this)">🍽 FOOD MENU</div>
+    <div class="mgr-tab" onclick="switchMgr('staff',this)">👥 STAFF ACCOUNTS</div>
+    <div class="mgr-tab" onclick="switchMgr('brand',this)">🏷 BRAND SETTINGS</div>
+  </div>
+  <div id="mgr-analytics" class="mgr-content active"></div>
+  <div id="mgr-food" class="mgr-content"></div>
+  <div id="mgr-staff" class="mgr-content"></div>
+  <div id="mgr-brand" class="mgr-content"></div>
+</div>`;
+}
+function switchMgr(id,el){
+  document.querySelectorAll('.mgr-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.mgr-content').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('mgr-'+id).classList.add('active');
+}
+const today=new Date();
+const fmtD=d=>d.toISOString().slice(0,10);
+const orders10=[];
+for(let i=9;i>=0;i--){
+  const d=new Date(today);d.setDate(d.getDate()-i);
+  const cnt=Math.floor(Math.random()*8)+2;
+  let s=0,c=0;
+  for(let j=0;j<cnt;j++){const m=menuItems[Math.floor(Math.random()*menuItems.length)];s+=m.price;c+=m.cost;}
+  orders10.push({date:fmtD(d),sales:s,cost:c,profit:s-c,orders:cnt});
+}
+const months=[
+  {label:'May 2026',orders:124,sales:156800,cost:85200,profit:71600},
+  {label:'April 2026',orders:98,sales:121400,cost:64300,profit:57100},
+  {label:'March 2026',orders:87,sales:98600,cost:52100,profit:46500},
+];
+function initManager(){
+  renderAnalytics(fmtD(today));
+  renderFoodMgr();
+  renderStaffMgr();
+  renderBrand();
+}
+function renderAnalytics(selDate){
+  const day=orders10.find(o=>o.date===selDate)||{sales:0,cost:0,profit:0,orders:0};
+  document.getElementById('mgr-analytics').innerHTML=`
+  <div style="padding:14px">
+    <div class="an-hdr">
+      <div class="an-logo">🍛</div>
+      <div><div class="an-name">NEXUS POS</div><div class="an-slogan">Authentic Sri Lankan Cuisine</div></div>
+      <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+        <input style="background:#0F2744;border:1px solid #3B82F6;color:#fff;border-radius:6px;padding:4px 8px;font-size:11px;width:110px" type="text" id="an-date" value="${selDate}">
+        <button style="background:#0F2744;color:#93C5FD;border:1px solid #1d4ed8;border-radius:5px;padding:3px 7px;font-size:9px;cursor:pointer" onclick="renderAnalytics(document.getElementById('an-date').value)">🔄</button>
+      </div>
+    </div>
+    <div class="metric-grid">
+      <div class="mc2"><div class="mc2-label">💰 TOTAL SALES</div><div class="mc2-val">${fmt(day.sales)}</div></div>
+      <div class="mc2 cost"><div class="mc2-label">📦 TOTAL COST</div><div class="mc2-val">${fmt(day.cost)}</div></div>
+      <div class="mc2 profit"><div class="mc2-label">✅ NET PROFIT</div><div class="mc2-val" style="color:${day.profit>=0?'var(--green)':'var(--red)'}">${fmt(day.profit)}</div></div>
+      <div class="mc2 ord"><div class="mc2-label">🧾 ORDERS</div><div class="mc2-val">${day.orders}</div></div>
+    </div>
+    <div style="background:#fff;border-radius:10px;padding:12px;margin-bottom:12px">
+      <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:8px">📈 LAST 10 DAYS — SALES vs PROFIT</div>
+      <canvas id="chart10" height="100"></canvas>
+    </div>
+    <div class="arch-card">
+      <div class="arch-hdr">
+        <div class="arch-title">🗓 PAST MONTHLY SALES HISTORY</div>
+        <span style="font-size:9px;color:#64748B">🔒 Stored permanently, never deleted</span>
+      </div>
+      <div style="display:flex;padding:4px 14px;background:#F8FAFC;font-size:9px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--border)">
+        <div style="width:100px">MONTH</div><div style="flex:1;text-align:center">ORDERS</div><div style="flex:1;text-align:center">TOTAL SALES</div><div style="flex:1;text-align:center">NET PROFIT</div><div style="flex:1;text-align:center">MARGIN</div>
+      </div>
+      <div id="month-list"></div>
+      <div id="month-drill" class="drill"></div>
+    </div>
+  </div>`;
+  drawChart10();
+  renderMonthList();
+}
+function drawChart10(){
+  const canvas=document.getElementById('chart10');if(!canvas)return;
+  const W=canvas.parentElement.clientWidth-24;canvas.width=W;canvas.height=100;
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,W,100);
+  const PL=42,PR=10,PT=10,PB=22;
+  const maxV=Math.max(...orders10.map(o=>o.sales),1);
+  const n=orders10.length;const slotW=(W-PL-PR)/n;const barW=Math.max(slotW*.28,5);
+  [0,.5,1].forEach(p=>{
+    const yy=PT+(100-PT-PB)*(1-p);
+    ctx.strokeStyle='#E2E8F0';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(PL,yy);ctx.lineTo(W-PR,yy);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#94A3B8';ctx.font='8px Segoe UI';ctx.textAlign='right';
+    ctx.fillText(maxV*p>=1000?(maxV*p/1000).toFixed(1)+'K':Math.round(maxV*p)+'',PL-3,yy+3);
+  });
+  orders10.forEach((o,i)=>{
+    const cx=PL+slotW*i+slotW/2;const y=v=>PT+(100-PT-PB)*(1-v/maxV);
+    ctx.fillStyle='#2563EB';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(cx-barW-1,y(o.sales),barW,100-PB-y(o.sales),2);else ctx.rect(cx-barW-1,y(o.sales),barW,100-PB-y(o.sales));ctx.fill();
+    ctx.fillStyle='#16A34A';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(cx+1,y(o.profit),barW,100-PB-y(o.profit),2);else ctx.rect(cx+1,y(o.profit),barW,100-PB-y(o.profit));ctx.fill();
+    const d2=new Date(o.date);ctx.fillStyle='#64748B';ctx.font='8px Segoe UI';ctx.textAlign='center';
+    ctx.fillText(`${d2.getDate()}/${d2.getMonth()+1}`,cx,100-PB+10);
+  });
+  ctx.fillStyle='#2563EB';ctx.fillRect(W-78,3,9,8);ctx.fillStyle='#64748B';ctx.font='9px Segoe UI';ctx.textAlign='left';ctx.fillText('Sales',W-66,11);
+  ctx.fillStyle='#16A34A';ctx.fillRect(W-38,3,9,8);ctx.fillText('Profit',W-26,11);
+}
+function renderMonthList(){
+  const ml=document.getElementById('month-list');if(!ml)return;ml.innerHTML='';
+  months.forEach((m,i)=>{
+    const margin=((m.profit/m.sales)*100).toFixed(1);
+    const row=document.createElement('div');row.className='month-row2';
+    row.innerHTML=`<div class="mn">${m.label}</div><div class="ms">${m.orders}</div><div class="ms">${fmt(m.sales)}</div><div class="ms mp">${fmt(m.profit)}</div><div class="ms mp">${margin}%</div>`;
+    row.onclick=()=>{
+      document.querySelectorAll('.month-row2').forEach(r=>r.classList.remove('sel'));
+      row.classList.add('sel');
+      const dd=document.getElementById('month-drill');
+      dd.classList.add('open');
+      const days=[1,5,8,12,15,18,22,25,28];let rows='';
+      days.forEach(d=>{
+        const s=Math.round(m.sales/days.length*(0.7+Math.random()*.6));
+        const c=Math.round(s*.54);const p=s-c;
+        rows+=`<tr><td>2026-0${m.label.includes('March')?3:m.label.includes('April')?4:5}-${String(d).padStart(2,'0')}</td><td style="text-align:center">${Math.floor(Math.random()*8)+3}</td><td style="text-align:center">${fmt(s)}</td><td style="text-align:center;color:var(--green);font-weight:700">${fmt(p)}</td></tr>`;
+      });
+      dd.innerHTML=`<div class="drill-title">📆 Daily Breakdown — ${m.label}</div><table><thead><tr><th>Date</th><th>Orders</th><th>Sales</th><th>Profit</th></tr></thead><tbody>${rows}</tbody></table>`;
+    };
+    ml.appendChild(row);
+  });
+}
+function renderFoodMgr(){
+  const c=document.getElementById('mgr-food');if(!c)return;
+  c.innerHTML=`<div class="two-col">
+  <div class="fc">
+    <div class="fc-title">➕ ADD / EDIT FOOD ITEM</div>
+    <div class="ff"><label>FOOD NAME (ENGLISH)</label><input type="text" id="f-en" placeholder="e.g. Chicken Rice"></div>
+    <div class="ff"><label>FOOD NAME (SINHALA)</label><input type="text" id="f-si" placeholder="සිංහල නම"></div>
+    <div class="ff"><label>FOOD NAME (TAMIL)</label><input type="text" id="f-ta" placeholder="தமிழ் பெயர்"></div>
+    <div class="price-2">
+      <div class="ff"><label>SELLING PRICE (LKR)</label><input type="number" id="f-price" placeholder="0.00" oninput="updProfit()"></div>
+      <div class="ff"><label>COST PRICE (LKR)</label><input type="number" id="f-cost" placeholder="0.00" oninput="updProfit()"></div>
+    </div>
+    <div class="profit-box">
+      <div class="pb-row"><span class="pb-label">PROFIT PER UNIT</span><span class="pb-val" id="ppu">LKR 0.00</span></div>
+      <div class="pb-row"><span class="pb-label">FINAL SELL PRICE</span><span class="pb-val2" id="fsp">LKR 0.00</span></div>
+    </div>
+    <button class="btn-save" onclick="saveFood()">✅ SAVE TO MENU</button>
+    <button class="btn-del" onclick="delFood()">🗑 REMOVE SELECTED</button>
+    <button class="btn-clr" onclick="clrFood()">✕ CLEAR FORM</button>
+  </div>
+  <div class="tbl-card">
+    <div class="tbl-hdr2"><div class="tbl-title">🍽 Active Food Menu</div><div class="tbl-hint">Click a row to edit</div></div>
+    <table style="table-layout:fixed;width:100%">
+      <thead><tr><th style="width:28px">#</th><th>Food Name</th><th style="width:95px">Selling</th><th style="width:95px">Cost</th><th style="width:95px">Profit</th></tr></thead>
+      <tbody id="food-body"></tbody>
+    </table>
+  </div>
+</div>`;
+  renderFoodBody();
+}
+function updProfit(){
+  const s=parseFloat(document.getElementById('f-price')?.value)||0;
+  const c2=parseFloat(document.getElementById('f-cost')?.value)||0;
+  const p=s-c2;
+  const ppu=document.getElementById('ppu');const fsp=document.getElementById('fsp');
+  if(ppu){ppu.textContent=fmt(p);ppu.style.color=p>=0?'var(--green)':'var(--red)';}
+  if(fsp)fsp.textContent=fmt(s);
+}
+function renderFoodBody(){
+  const b=document.getElementById('food-body');if(!b)return;b.innerHTML='';
+  menuItems.forEach(m=>{
+    const tr=document.createElement('tr');const p=m.price-m.cost;
+    tr.innerHTML=`<td>${m.id}</td><td>${m.en}</td><td style="text-align:center">${fmt(m.price)}</td><td style="text-align:center">${fmt(m.cost)}</td><td style="text-align:center;color:var(--green);font-weight:700">${fmt(p)}</td>`;
+    tr.onclick=()=>{
+      selMenuItem=m;
+      document.getElementById('f-en').value=m.en;document.getElementById('f-si').value=m.si;
+      document.getElementById('f-ta').value=m.ta;document.getElementById('f-price').value=m.price;
+      document.getElementById('f-cost').value=m.cost;updProfit();
+      document.querySelectorAll('#food-body tr').forEach(r=>r.classList.remove('sel'));
+      tr.classList.add('sel');
+    };
+    b.appendChild(tr);
+  });
+}
+function saveFood(){
+  const en=document.getElementById('f-en')?.value.trim();
+  const si=document.getElementById('f-si')?.value.trim()||en;
+  const ta=document.getElementById('f-ta')?.value.trim()||en;
+  const price=parseFloat(document.getElementById('f-price')?.value)||0;
+  const cost=parseFloat(document.getElementById('f-cost')?.value)||0;
+  if(!en){alert('Enter food name!');return;}
+  if(selMenuItem){const m=menuItems.find(x=>x.id===selMenuItem.id);if(m)Object.assign(m,{en,si,ta,price,cost});}
+  else menuItems.push({id:nextMenuId++,en,si,ta,price,cost});
+  selMenuItem=null;clrFood();renderFoodBody();renderMenuGrid();
+}
+function delFood(){
+  if(!selMenuItem){alert('Click a row to select a food item first.');return;}
+  if(!confirm(`Remove "${selMenuItem.en}"?`))return;
+  menuItems=menuItems.filter(m=>m.id!==selMenuItem.id);
+  selMenuItem=null;clrFood();renderFoodBody();renderMenuGrid();
+}
+function clrFood(){
+  ['f-en','f-si','f-ta','f-price','f-cost'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  updProfit();document.querySelectorAll('#food-body tr').forEach(r=>r.classList.remove('sel'));selMenuItem=null;
+}
+
+function renderStaffMgr(){
+  const c=document.getElementById('mgr-staff');if(!c)return;
+  c.innerHTML=`<div class="two-col">
+  <div class="fc">
+    <div class="fc-title">➕ ADD / EDIT EMPLOYEE</div>
+    <div class="ff"><label>EMPLOYEE ID</label><input type="text" id="s-id" placeholder="e.g. cashier2"></div>
+    <div class="ff"><label>FULL NAME</label><input type="text" id="s-name" placeholder="Full name"></div>
+    <div class="ff"><label>ROLE</label><select id="s-role"><option>Manager</option><option selected>Cashier</option><option>Kitchen</option></select></div>
+    <div class="ff"><label>PASSWORD / PIN</label><input type="text" id="s-pin" placeholder="e.g. 1234"></div>
+    <button class="btn-save" onclick="saveStaff()">💾 SAVE EMPLOYEE</button>
+    <button class="btn-del" onclick="delStaff()">🗑 REMOVE SELECTED</button>
+  </div>
+  <div class="tbl-card">
+    <div class="tbl-hdr2"><div class="tbl-title">👥 Employee Registry</div></div>
+    <table><thead><tr><th>ID</th><th>Name</th><th>Role</th></tr></thead><tbody id="staff-body"></tbody></table>
+  </div>
+</div>`;
+  renderStaffBody();
+}
+function renderStaffBody(){
+  const b=document.getElementById('staff-body');if(!b)return;b.innerHTML='';
+  staff.forEach(s=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${s.id}</td><td>${s.name}</td><td>${s.role}</td>`;
+    tr.onclick=()=>{
+      selStaff=s;
+      document.getElementById('s-id').value=s.id;document.getElementById('s-name').value=s.name;
+      document.getElementById('s-role').value=s.role;document.getElementById('s-pin').value=s.pin;
+      document.querySelectorAll('#staff-body tr').forEach(r=>r.classList.remove('sel'));tr.classList.add('sel');
+    };
+    b.appendChild(tr);
+  });
+}
+function saveStaff(){
+  const id=document.getElementById('s-id')?.value.trim();
+  const name=document.getElementById('s-name')?.value.trim();
+  const role=document.getElementById('s-role')?.value;
+  const pin=document.getElementById('s-pin')?.value.trim();
+  if(!id||!name||!pin){alert('Fill all fields!');return;}
+  const ex=staff.findIndex(s=>s.id===id);
+  if(ex>=0)staff[ex]={id,name,role,pin};else staff.push({id,name,role,pin});
+  renderStaffBody();
+}
+function delStaff(){
+  if(!selStaff){alert('Click a row to select an employee first.');return;}
+  if(selStaff.id==='admin'){alert('Cannot remove admin!');return;}
+  if(!confirm(`Remove ${selStaff.name}?`))return;
+  staff=staff.filter(s=>s.id!==selStaff.id);selStaff=null;renderStaffBody();
+}
+
+function renderBrand(){
+  const c=document.getElementById('mgr-brand');if(!c)return;
+  c.innerHTML=`<div class="brand-wrap">
+  <div>
+    <div class="fc">
+      <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:12px">🖼 RESTAURANT LOGO</div>
+      <div style="text-align:center"><div class="brand-logo-preview">🍛</div></div>
+      <div style="font-size:9px;color:var(--muted);text-align:center;margin:4px 0 10px">PNG, JPG supported</div>
+      <div class="brand-logo-btns">
+        <button class="up-btn" onclick="alert('Upload works in the installed Windows app!')">📷 UPLOAD LOGO</button>
+        <button class="rm-btn" onclick="alert('Logo removed!')">✕ REMOVE LOGO</button>
+      </div>
+    </div>
+  </div>
+  <div class="fc">
+    <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:14px">🏷 BRAND IDENTITY</div>
+    <div class="ff"><label>RESTAURANT NAME</label><input type="text" id="b-name" value="NEXUS POS" oninput="updBrandPreview()"></div>
+    <div class="ff"><label>SLOGAN / TAGLINE</label><input type="text" id="b-slogan" value="Authentic Sri Lankan Cuisine" oninput="updBrandPreview()"></div>
+    <div class="preview-card">
+      <div style="font-size:9px;font-weight:700;color:var(--muted);margin-bottom:6px">PREVIEW</div>
+      <div class="preview-name" id="prev-name">NEXUS POS</div>
+      <div class="preview-slogan" id="prev-slogan">✦  Authentic Sri Lankan Cuisine</div>
+    </div>
+    <button class="save-brand-btn" onclick="alert('Brand settings saved! Header, billing panel, and receipts will update.')">💾 SAVE BRAND SETTINGS</button>
+  </div>
+</div>`;
+}
+function updBrandPreview(){
+  const n=document.getElementById('b-name')?.value||'';
+  const s=document.getElementById('b-slogan')?.value||'';
+  const pn=document.getElementById('prev-name');const ps=document.getElementById('prev-slogan');
+  if(pn)pn.textContent=n;if(ps)ps.textContent=`✦  ${s}`;
+}
+</script>
